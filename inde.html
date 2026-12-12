@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>AI Video Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--text:#edf3ff;--muted:#9aabc4;--accent:#6ee7c0}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d32,#080d17 70%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}
+    .wrap{max-width:900px;margin:auto;padding:24px 16px 48px}.top{padding:26px 20px;border:1px solid var(--line);border-radius:22px;background:#121d30}
+    h1{margin:0 0 8px;font-size:27px}.sub{margin:0;color:var(--muted);line-height:1.7}
+    .tag{display:inline-block;color:#06251d;background:var(--accent);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;margin-bottom:12px}
+    .panel{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(18,29,48,.94)}
+    h2{font-size:18px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+    input,select,textarea{width:100%;background:#0b1424;color:var(--text);border:1px solid #30415d;border-radius:11px;padding:12px;font:inherit;outline:none}
+    textarea{min-height:100px;resize:vertical}.full{grid-column:1/-1}
+    button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer}
+    .primary{background:var(--accent);color:#06251d}.secondary{background:#263650;color:var(--text)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.output{white-space:pre-wrap;line-height:1.8;min-height:110px}
+    .note{color:var(--muted);font-size:12px;line-height:1.7;margin-top:12px}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 32px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="tag">نسخة أولية</span>
+    <h1>AI Video Studio</h1>
+    <p class="sub">حضّر فكرة الفيديو، قسّمها إلى مشاهد، وولّد مسودة Prompt قابلة للنسخ والتعديل.</p>
+  </header>
+
+  <section class="panel">
+    <h2>إعداد الفيديو</h2>
+    <div class="grid">
+      <div><label for="idea">فكرة الفيديو</label><input id="idea" placeholder="مثلاً: قصة قصيرة فيها مفاجأة"></div>
+      <div><label for="platform">المنصة</label><select id="platform"><option>YouTube Shorts</option><option>TikTok</option><option>Instagram Reels</option><option>Facebook Reels</option></select></div>
+      <div><label for="duration">المدة</label><select id="duration"><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option></select></div>
+      <div><label for="ratio">نسبة العرض</label><select id="ratio"><option>9:16 عمودي</option><option>16:9 أفقي</option><option>1:1 مربع</option></select></div>
+      <div><label for="style">أسلوب الفيديو</label><select id="style"><option>واقعي سينمائي</option><option>3D Roblox</option><option>أنيميشن كرتوني</option><option>وثائقي</option><option> UGC / تصوير هاتف</option></select></div>
+      <div><label for="language">لغة التعليق</label><select id="language"><option>الدارجة المغربية</option><option>العربية</option><option>English</option><option>السعودية</option></select></div>
+      <div class="full"><label for="details">تفاصيل إضافية (اختياري)</label><textarea id="details" placeholder="الشخصيات، المكان، الجو العام، وأي شروط خاصة..."></textarea></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="generate">إنشاء مسودة Prompt</button>
+      <button class="secondary" id="save">حفظ المشروع</button>
+      <button class="secondary" id="export">تصدير TXT</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>مسودة الـ Prompt</h2>
+    <div id="output" class="output">عمّر المعلومات ثم اضغط على "إنشاء مسودة Prompt".</div>
+    <div class="actions"><button class="secondary" id="copy">نسخ النص</button></div>
+    <p class="note">مهم: هاد النسخة كتجهّز النصوص وتحفظ إعداداتك فالمتصفح فقط. ما كتولّدش الفيديو وما كتتصلش تلقائياً بـ Google Flow أو أي خدمة خارجية.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function buildPrompt(){
+  const idea=$('idea').value.trim() || 'أنشئ فيديو قصيراً جذاباً';
+  const details=$('details').value.trim();
+  const prompt=`أنشئ فيديو لمنصة ${$('platform').value}، مدته ${$('duration').value} ثانية، بنسبة ${$('ratio').value}، وبأسلوب ${$('style').value}.\n\nالفكرة: ${idea}\nلغة التعليق أو الحوار: ${$('language').value}.\n\nقسّم الفيديو إلى مشاهد مترابطة بتسلسل واضح. اجعل البداية قوية وتجذب الانتباه، ثم طوّر الحدث بسرعة، وأنهِ الفيديو بلحظة مرضية أو مفاجأة مناسبة. حافظ على استمرارية الشخصيات والمكان والملابس بين المشاهد. اجعل الحركة والكاميرا والإضاءة واضحة، وتجنب النصوص العشوائية والعلامات المائية.${details?'\n\nتفاصيل وشروط إضافية: '+details:''}`;
+  $('output').textContent=prompt;
+  localStorage.setItem('aivs_project',JSON.stringify(readForm()));
+}
+function readForm(){return {idea:$('idea').value,platform:$('platform').value,duration:$('duration').value,ratio:$('ratio').value,style:$('style').value,language:$('language').value,details:$('details').value,output:$('output').textContent};}
+function load(){try{const d=JSON.parse(localStorage.getItem('aivs_project'));if(!d)return;for(const k of ['idea','platform','duration','ratio','style','language','details'])if(d[k]!==undefined)$(k).value=d[k];if(d.output)$('output').textContent=d.output;}catch(e){}}
+$('generate').addEventListener('click',buildPrompt);
+$('save').addEventListener('click',()=>{localStorage.setItem('aivs_project',JSON.stringify(readForm()));alert('تحفظ المشروع فهاد المتصفح.');});
+$('copy').addEventListener('click',async()=>{const t=$('output').textContent;try{await navigator.clipboard.writeText(t);alert('تنسخ النص.');}catch(e){alert('حدد النص ونسخو يدوياً.');}});
+$('export').addEventListener('click',()=>{const blob=new Blob([$('output').textContent],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='video-prompt.txt';a.click();URL.revokeObjectURL(a.href);});
+load();
+</script>
+</body>
+</html>
